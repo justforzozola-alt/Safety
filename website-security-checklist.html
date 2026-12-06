@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中小企業官網安全自檢清單：10 個 10 分鐘內能查完的項目 — ShieldCheck 盾測</title>
+<meta name="description" content="不用懂資安也能自己檢查：HTTPS、TLS 版本、SPF/DMARC、安全標頭、CSP、CAA、裸網域、security.txt 等 10 項清單，附檢查方法與修正方向。">
+<link rel="canonical" href="https://justforzozola-alt.github.io/Safety/website-security-checklist.html">
+<meta property="og:title" content="中小企業官網安全自檢清單：10 個 10 分鐘內能查完的項目">
+<meta property="og:description" content="不用懂資安也能自己檢查：HTTPS、TLS 版本、SPF/DMARC、安全標頭、CSP、CAA、裸網域、security.txt 等 10 項清單，附檢查方法與修正方向。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://justforzozola-alt.github.io/Safety/website-security-checklist.html">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif; background: #f8fafc; color: #0f172a; line-height: 1.8; padding: 20px; }
+  .wrap { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+  .nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding: 12px 18px; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; font-size: .88rem; }
+  .nav a { color: #475569; text-decoration: none; font-weight: 600; margin-left: 12px; }
+  .nav a.brand { color: #0f172a; font-weight: 800; margin-left: 0; }
+  article { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 28px; }
+  h1 { font-size: 1.5rem; line-height: 1.35; margin-bottom: 8px; }
+  .meta { font-size: .8rem; color: #64748b; margin-bottom: 18px; }
+  h2 { font-size: 1.15rem; margin: 24px 0 8px; }
+  p, li { font-size: .95rem; color: #1e293b; }
+  p { margin: 8px 0; }
+  ul, ol { margin: 8px 0 8px 22px; }
+  pre { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: .82rem; line-height: 1.55; margin: 10px 0; white-space: pre-wrap; word-break: break-all; }
+  code { background: #e2e8f0; padding: 1px 5px; border-radius: 4px; font-size: .85em; }
+  .cta { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px 20px; font-size: .9rem; }
+  .cta a { color: #1d4ed8; font-weight: 700; }
+  .foot { text-align: center; font-size: .78rem; color: #64748b; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav"><a class="brand" href="index.html">ShieldCheck 盾測</a><div><a href="articles.html">文章</a><a href="dns-generator.html">DNS 產生器</a><a href="headers-generator.html">標頭產生器</a></div></div>
+  <article>
+    <h1>中小企業官網安全自檢清單：10 個 10 分鐘內能查完的項目</h1>
+    <div class="meta">更新日期：2026-12-06 · ShieldCheck 盾測</div>
+
+    <p>多數中小企業官網遇到的問題不是被高手攻擊，而是基本設定沒做。下面 10 項你可以自己在 10 分鐘內查完，每一項都附檢查方法。</p>
+
+    <h2>1. 網站全程使用 HTTPS</h2>
+    <p>打開 <code>http://你的網址</code>，應該自動跳到 <code>https://</code>。在終端機可用 <code>curl -I http://你的網址</code>，看到 <code>301</code> 與 <code>Location: https://...</code> 就正常。</p>
+
+    <h2>2. 停用 TLS 1.0 / 1.1</h2>
+    <p>只保留 TLS 1.2 與 1.3。可用 <code>openssl s_client -connect 你的網址:443 -tls1</code> 測試，如果握手失敗代表已停用（這是好事）。</p>
+
+    <h2>3. 憑證效期</h2>
+    <p>確認憑證有自動續期，到期前至少 14 天有提醒。瀏覽器網址列的鎖頭 → 憑證可以看到到期日。</p>
+
+    <h2>4. HSTS 標頭</h2>
+    <p>回應標頭要有 <code>Strict-Transport-Security</code>，建議 <code>max-age=31536000</code>（1 年）。所有子網域都支援 HTTPS 後再加 <code>includeSubDomains</code>。</p>
+
+    <h2>5. 基本安全標頭</h2>
+    <p>至少要有：<code>X-Content-Type-Options: nosniff</code>、<code>X-Frame-Options: SAMEORIGIN</code>、<code>Referrer-Policy</code>、<code>Permissions-Policy</code>。檢查：<code>curl -I https://你的網址</code>。</p>
+
+    <h2>6. Content-Security-Policy</h2>
+    <p>限制網頁可以載入哪些來源。規則要「夠緊但不弄壞網站」，特別留意追蹤碼（見<a href="csp-blocks-ga4.html">CSP 擋掉 GA4</a>）。</p>
+
+    <h2>7. SPF / DKIM / DMARC</h2>
+    <p>有用企業信箱的網域一定要設，詳見<a href="spf-dkim-dmarc-guide.html">設定教學</a>。</p>
+
+    <h2>8. DNS CAA 紀錄</h2>
+    <p>限制哪些憑證機構可以替你的網域簽憑證，例如 <code>0 issue "letsencrypt.org"</code>。</p>
+
+    <h2>9. 不帶 www 的網址能開</h2>
+    <p>很多人只設定 <code>www</code>，結果客戶直接輸入 <code>你的網域.com</code> 打不開。兩種都要能開，並統一導向其中一個。</p>
+
+    <h2>10. 聯絡與通報管道</h2>
+    <p>提供 <code>/.well-known/security.txt</code> 讓研究員知道怎麼通報問題，內容包含聯絡信箱與到期日（RFC 9116）。</p>
+
+    <h2>自己查不完怎麼辦</h2>
+    <p>可以用我們的免費工具生成設定：<a href="dns-generator.html">DNS 產生器</a>、<a href="headers-generator.html">安全標頭產生器</a>。想要一次全查並拿到中文報告，歡迎來信預約。</p>
+
+  </article>
+  <div class="cta">想知道自己網站現在的狀況？提供公開網址，我們用純非侵入式方式檢查並在 24 小時內交付中文報告（NT$1,500 起）。來信：<a href="mailto:justforzozola@gmail.com?subject=%E9%A0%90%E7%B4%84%E7%B6%B2%E7%AB%99%E5%AE%89%E5%85%A8%E5%81%A5%E6%AA%A2">justforzozola@gmail.com</a></div>
+  <div class="foot">© 2026 ShieldCheck 盾測 · 免費工具：<a href="dns-generator.html">SPF/DMARC 產生器</a> · <a href="headers-generator.html">安全標頭產生器</a></div>
+</div>
+</body>
+</html>

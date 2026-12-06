@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShieldCheck 盾測 — 台灣網站安全與企業信防偽健檢（24 小時交付）</title>
+<meta name="description" content="專為台灣中小企業與個人網站設計的非侵入式網站安全健檢：TLS 加密、SPF/DKIM/DMARC 郵件防偽、HTTP 安全標頭與前端靜態稽核，不動主機、24 小時交付互動報告。">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif);
+    background: var(--background, #f8fafc);
+    color: var(--foreground, #0f172a);
+    line-height: 1.65;
+    padding: 20px;
+  }
+  .container { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+  .nav {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 14px 20px;
+    background: var(--card, #ffffff); border: 1px solid var(--border, #e2e8f0);
+    border-radius: var(--radius, 12px);
+  }
+  .brand { font-weight: 800; font-size: 1.05rem; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; }
+  .dot { width: 10px; height: 10px; border-radius: 999px; background: var(--chart-2, #16a34a); display: inline-block; }
+  .nav-links { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.86rem; }
+  .nav-links a { color: var(--muted-foreground, #475569); text-decoration: none; font-weight: 600; }
+  .nav-links a:hover { color: var(--foreground, #0f172a); }
+
+  .card {
+    background: var(--card, #ffffff);
+    color: var(--card-foreground, #0f172a);
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: var(--radius, 12px);
+    padding: 24px;
+  }
+  .hero { display: flex; flex-direction: column; gap: 14px; }
+  .tag {
+    align-self: flex-start;
+    padding: 4px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+    background: rgba(22, 163, 74, 0.12); color: #15803d; border: 1px solid rgba(22, 163, 74, 0.3);
+  }
+  .hero h1 { font-size: 1.75rem; line-height: 1.3; font-weight: 800; letter-spacing: -0.02em; }
+  .hero p { font-size: 0.96rem; color: var(--muted-foreground, #475569); max-width: 720px; }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 10px 18px; border-radius: 9px; font-size: 0.9rem; font-weight: 700;
+    text-decoration: none; cursor: pointer; border: 1px solid transparent;
+  }
+  .btn-primary { background: var(--primary, #0f172a); color: var(--primary-foreground, #ffffff); }
+  .btn-primary:hover { opacity: 0.92; }
+  .btn-ghost {
+    background: var(--background, #f8fafc); color: var(--foreground, #0f172a);
+    border-color: var(--border, #cbd5e1);
+  }
+  .btn-ghost:hover { background: var(--accent, #f1f5f9); color: var(--accent-foreground, #0f172a); }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .box {
+    background: var(--background, #f8fafc); border: 1px solid var(--border, #e2e8f0);
+    border-radius: 10px; padding: 16px;
+  }
+  .box h3 { font-size: 0.96rem; font-weight: 700; margin-bottom: 6px; }
+  .box p { font-size: 0.85rem; color: var(--muted-foreground, #475569); }
+  h2 { font-size: 1.15rem; font-weight: 800; margin-bottom: 12px; }
+
+  .checklist { display: flex; flex-direction: column; gap: 10px; }
+  .check-item {
+    display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px;
+    border: 1px solid var(--border, #e2e8f0); border-radius: 9px;
+    background: var(--background, #f8fafc); cursor: pointer; font-size: 0.88rem;
+  }
+  .check-item input { margin-top: 4px; width: 16px; height: 16px; cursor: pointer; }
+  .check-res {
+    margin-top: 12px; padding: 12px 14px; border-radius: 9px;
+    background: var(--muted, #f1f5f9); border: 1px solid var(--border, #e2e8f0);
+    font-size: 0.86rem; font-weight: 600;
+  }
+
+  .price-card {
+    display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+    background: var(--background, #f8fafc); border: 1px solid var(--border, #e2e8f0);
+    border-radius: 12px; padding: 18px;
+  }
+  .price-card.featured {
+    border: 2px solid var(--chart-1, #2563eb);
+    background: var(--card, #ffffff);
+  }
+  .p-tag { font-size: 0.74rem; font-weight: 700; color: var(--chart-1, #2563eb); }
+  .p-name { font-size: 1rem; font-weight: 800; margin-top: 2px; }
+  .p-num { font-size: 1.55rem; font-weight: 800; margin: 6px 0; }
+  .p-num span { font-size: 0.8rem; font-weight: 500; color: var(--muted-foreground, #64748b); }
+  .p-list { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 0.84rem; color: var(--muted-foreground, #475569); }
+  .p-list li::before { content: "✓ "; color: #16a34a; font-weight: 700; }
+
+  .sample-mini {
+    border: 1px solid var(--border, #e2e8f0); border-radius: 10px; padding: 16px;
+    background: var(--background, #f8fafc);
+  }
+  .sample-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-top: 10px; }
+  .s-kpi { padding: 10px 12px; border-radius: 8px; background: var(--card, #fff); border: 1px solid var(--border, #e2e8f0); }
+  .s-kpi small { display: block; font-size: 0.74rem; color: var(--muted-foreground, #64748b); }
+  .s-kpi strong { font-size: 0.95rem; }
+
+  .template-box {
+    background: var(--background, #f8fafc); border: 1px solid var(--border, #e2e8f0);
+    border-radius: 9px; padding: 14px; font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.8rem; white-space: pre-wrap; margin-top: 10px;
+  }
+  .notice {
+    font-size: 0.8rem; color: var(--muted-foreground, #64748b);
+    padding: 10px 14px; border-radius: 8px; background: var(--muted, #f1f5f9);
+  }
+  .footer { text-align: center; font-size: 0.8rem; color: var(--muted-foreground, #64748b); padding: 8px 0; }
+</style>
+<link rel="canonical" href="https://justforzozola-alt.github.io/Safety/">
+<meta property="og:title" content="ShieldCheck 盾測 — 網站安全與企業信防偽健檢">
+<meta property="og:description" content="非侵入式網站安全健檢，24 小時交付中文互動報告；另提供免費 SPF/DMARC 與安全標頭產生器。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://justforzozola-alt.github.io/Safety/">
+</head>
+<body>
+<div class="container">
+  <header class="nav">
+    <div class="brand"><span class="dot"></span> ShieldCheck 盾測網站健檢</div>
+    <nav class="nav-links">
+      <a href="#why">常見隱患</a>
+      <a href="#check">30 秒自檢</a>
+      <a href="dns-generator.html">免費 DNS 工具</a>
+      <a href="headers-generator.html">免費標頭工具</a>
+      <a href="articles.html">文章</a>
+      <a href="sample-report.html">範例報告</a>
+      <a href="#pricing">方案報價</a>
+      <a href="#contact">立即預約</a>
+    </nav>
+  </header>
+
+  <section class="card hero">
+    <span class="tag">純非侵入式檢測 · 不動主機 · 24 小時交付</span>
+    <h1>給你的公司官網做一次完整「資安與企業信體檢」</h1>
+    <p>
+      不用交出主機帳密、不影響營運。只要提供公開網址，我們會針對 <strong>TLS 加密協定、DNS 與企業信防偽（SPF / DKIM / DMARC）、全站 HTTP 安全標頭 / CSP、以及前端程式碼外洩風險</strong> 進行完整檢查，24 小時內交付中文互動式報告與可直接套用的修補設定。
+    </p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="#contact">預約健檢（NT$1,500 起）</a>
+      <a class="btn btn-ghost" href="sample-report.html">開啟互動範例報告</a>
+      <a class="btn btn-ghost" href="dns-generator.html">免費 SPF/DMARC 產生器</a>
+      <a class="btn btn-ghost" href="headers-generator.html">免費安全標頭產生器</a>
+    </div>
+  </section>
+
+  <section class="card" id="why">
+    <h2>台灣企業官網最常被忽略的 3 個問題</h2>
+    <div class="grid-3">
+      <div class="box">
+        <h3>1. 企業信常掉垃圾桶或被冒名</h3>
+        <p>有設 Google Workspace / Microsoft 365 收發信，卻沒設 SPF、DKIM 或 DMARC，外部可輕易冒用貴公司網域寄釣魚信。</p>
+      </div>
+      <div class="box">
+        <h3>2. 安全標頭缺漏或與 GA4 衝突</h3>
+        <p>缺少 HSTS、CAA、防點擊劫持標頭，或是 CSP 放行過寬／把自己的 Google Analytics 追蹤碼擋掉卻渾然不覺。</p>
+      </div>
+      <div class="box">
+        <h3>3. 裸網域打不開或前端外洩</h3>
+        <p>輸入不帶 www 的網址無法開啟、測試金鑰或 SourceMap 不小心打包上線，默默拉低客戶信任度與安全等級。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="check">
+    <h2>30 秒快速自檢（勾選不確定或曾遇過的項目）</h2>
+    <div class="checklist" id="checklist">
+      <label class="check-item"><input type="checkbox" value="1"> 不確定公司網域有沒有設定 SPF / DKIM / DMARC（或客戶說過信跑到垃圾桶）</label>
+      <label class="check-item"><input type="checkbox" value="1"> 網站上線超過半年，從沒檢查過 SSL / TLS 版本與 HTTP 安全標頭</label>
+      <label class="check-item"><input type="checkbox" value="1"> 不確定網站有沒有設定 CSP、防點擊劫持，或 GA4 數據最近怪怪的</label>
+      <label class="check-item"><input type="checkbox" value="1"> 網站有串接第三方服務（如表單、Firebase、Supabase、CDN）但沒做過設定稽核</label>
+    </div>
+    <div class="check-res" id="checkRes">請勾選上方項目，立即查看建議方案。</div>
+  </section>
+
+  <section class="card" id="sample">
+    <h2>你會拿到什麼樣的交付成果？</h2>
+    <div class="sample-mini">
+      <div style="font-weight:700;font-size:0.92rem;">範例摘要：互動式 HTML 中文報告（瀏覽器直接打開，免裝軟體）</div>
+      <div class="sample-grid">
+        <div class="s-kpi"><small>綜合評級與分數</small><strong>高 / 中 / 低風險分級</strong></div>
+        <div class="s-kpi"><small>TLS 與憑證驗證</small><strong>TLS 1.0–1.3 / 效期 / CAA</strong></div>
+        <div class="s-kpi"><small>郵件防偽診斷</small><strong>SPF / DKIM / DMARC</strong></div>
+        <div class="s-kpi"><small>全頁標頭與前端</small><strong>CSP / HSTS / 金鑰外洩檢查</strong></div>
+      </div>
+      <p style="font-size:0.83rem;color:var(--muted-foreground,#475569);margin-top:10px;">
+        每一項待改善問題都會附上<strong>白話風險說明</strong>與<strong>具體修正設定範例</strong>（DNS 紀錄、Firebase / Nginx / Cloudflare 標頭設定），交給工程師或自己就能直接改。
+      </p>
+    </div>
+  </section>
+
+  <section class="card" id="pricing">
+    <h2>透明方案報價（無隱藏費用）</h2>
+    <div class="grid-3">
+      <div class="price-card">
+        <div>
+          <div class="p-tag">入門體驗</div>
+          <div class="p-name">方案 A｜網站安全健檢報告</div>
+          <div class="p-num">NT$1,500 <span>/ 單一網域</span></div>
+          <ul class="p-list">
+            <li>TLS / HTTPS / 憑證與 HTTP 方法檢查</li>
+            <li>DNS / DNSSEC / CAA / 郵件防偽檢查</li>
+            <li>最多 15 個公開頁面標頭與靜態 JS 稽核</li>
+            <li>交付互動式中文 HTML 報告（24 小時內）</li>
+          </ul>
+        </div>
+        <a class="btn btn-ghost" href="#contact">預約方案 A</a>
+      </div>
+
+      <div class="price-card featured">
+        <div>
+          <div class="p-tag">最多企業選擇</div>
+          <div class="p-name">方案 B｜健檢＋客製修補設定＋複測</div>
+          <div class="p-num">NT$3,000 <span>/ 單一網域</span></div>
+          <ul class="p-list">
+            <li>包含方案 A 全部健檢項目</li>
+            <li>提供可直接貼上的 DNS（SPF/DMARC/CAA）紀錄</li>
+            <li>客製 CSP 與主機安全標頭設定檔</li>
+            <li>上線後免費複測 1 次並更新合格報告</li>
+          </ul>
+        </div>
+        <a class="btn btn-primary" href="#contact">預約方案 B</a>
+      </div>
+
+      <div class="price-card">
+        <div>
+          <div class="p-tag">從零建站／改版</div>
+          <div class="p-name">方案 C｜高速安全單頁形象官網</div>
+          <div class="p-num">NT$6,000 <span>起 / 案</span></div>
+          <ul class="p-list">
+            <li>響應式純靜態單頁官網設計與製作</li>
+            <li>出廠即內建完整安全標頭與基本 SEO</li>
+            <li>協助部署至免費高速託管（省主機月費）</li>
+            <li>交付完整原始碼，無綁約</li>
+          </ul>
+        </div>
+        <a class="btn btn-ghost" href="#contact">洽詢方案 C</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="contact">
+    <h2>聯絡與預約方式</h2>
+    <p style="font-size:0.88rem;color:var(--muted-foreground,#475569);">
+      全程僅針對您授權檢視的公開網址做<strong>純非侵入式</strong>安全健檢，不會進行任何攻擊、掃描或破壞性測試。請來信並提供您的網址與想選的方案：
+    </p>
+    <div class="cta-row" style="margin-top:12px;">
+      <a class="btn btn-primary" id="mailBtn" href="mailto:justforzozola@gmail.com?subject=%E9%A0%90%E7%B4%84%E7%B6%B2%E7%AB%99%E5%AE%89%E5%85%A8%E5%81%A5%E6%AA%A2">寫信預約：justforzozola@gmail.com</a>
+      <button class="btn btn-ghost" type="button" id="copyBtn">複製預約信範本</button>
+    </div>
+    <div class="template-box" id="tpl">收件人：justforzozola@gmail.com
+主旨：預約網站安全健檢 - [您的公司/網站名稱]
+
+您好，我想預約網站安全健檢：
+1. 檢測網址：https://
+2. 預計方案：方案 A (NT$1,500) / 方案 B (NT$3,000) / 方案 C
+3. 備註（例如目前使用的郵件服務或主機）：</div>
+    <div class="notice" style="margin-top:12px;">
+      ✅ 對外聯絡信箱已設定為 <code>justforzozola@gmail.com</code>（通常於 24 小時內回覆並確認授權檢測範圍）。
+    </div>
+  </section>
+
+  <footer class="footer">
+    © 2026 ShieldCheck 盾測網站健檢 · 僅提供合法授權之非侵入式網站安全檢測服務
+  </footer>
+</div>
+
+<script>
+  const boxes = document.querySelectorAll('#checklist input[type="checkbox"]');
+  const res = document.getElementById('checkRes');
+  function updateCheck() {
+    const n = Array.from(boxes).filter(b => b.checked).length;
+    if (n === 0) res.textContent = '請勾選上方項目，立即查看建議方案。';
+    else if (n === 1) res.textContent = '已勾選 1 項：建議做一次「方案 A（NT$1,500）」快速摸底，確認目前風險點。';
+    else res.textContent = `已勾選 ${n} 項：極有可能存在郵件防偽或安全標頭缺口，推薦直接選「方案 B（NT$3,000）」一次健檢＋拿到修正設定與複測。`;
+  }
+  boxes.forEach(b => b.addEventListener('change', updateCheck));
+
+  document.getElementById('copyBtn').addEventListener('click', async () => {
+    const text = document.getElementById('tpl').textContent;
+    const btn = document.getElementById('copyBtn');
+    try {
+      await navigator.clipboard.writeText(text);
+      btn.textContent = '已複製預約範本 ✓';
+      setTimeout(() => btn.textContent = '複製預約信範本', 2000);
+    } catch {
+      btn.textContent = '請手動選取下方文字複製';
+    }
+  });
+</script>
+</body>
+</html>

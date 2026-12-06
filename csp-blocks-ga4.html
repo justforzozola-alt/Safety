@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>加了 CSP 之後 Google Analytics 4 沒數據？原因與修法 — ShieldCheck 盾測</title>
+<meta name="description" content="網站設定了 Content-Security-Policy 後，GA4 或 GTM 突然沒有流量數據？說明為什麼 inline script 與 googletagmanager.com 會被擋，並提供可直接使用的修法。">
+<link rel="canonical" href="https://justforzozola-alt.github.io/Safety/csp-blocks-ga4.html">
+<meta property="og:title" content="加了 CSP 之後 Google Analytics 4 沒數據？原因與修法">
+<meta property="og:description" content="網站設定了 Content-Security-Policy 後，GA4 或 GTM 突然沒有流量數據？說明為什麼 inline script 與 googletagmanager.com 會被擋，並提供可直接使用的修法。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://justforzozola-alt.github.io/Safety/csp-blocks-ga4.html">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif; background: #f8fafc; color: #0f172a; line-height: 1.8; padding: 20px; }
+  .wrap { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+  .nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding: 12px 18px; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; font-size: .88rem; }
+  .nav a { color: #475569; text-decoration: none; font-weight: 600; margin-left: 12px; }
+  .nav a.brand { color: #0f172a; font-weight: 800; margin-left: 0; }
+  article { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 28px; }
+  h1 { font-size: 1.5rem; line-height: 1.35; margin-bottom: 8px; }
+  .meta { font-size: .8rem; color: #64748b; margin-bottom: 18px; }
+  h2 { font-size: 1.15rem; margin: 24px 0 8px; }
+  p, li { font-size: .95rem; color: #1e293b; }
+  p { margin: 8px 0; }
+  ul, ol { margin: 8px 0 8px 22px; }
+  pre { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: .82rem; line-height: 1.55; margin: 10px 0; white-space: pre-wrap; word-break: break-all; }
+  code { background: #e2e8f0; padding: 1px 5px; border-radius: 4px; font-size: .85em; }
+  .cta { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px 20px; font-size: .9rem; }
+  .cta a { color: #1d4ed8; font-weight: 700; }
+  .foot { text-align: center; font-size: .78rem; color: #64748b; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav"><a class="brand" href="index.html">ShieldCheck 盾測</a><div><a href="articles.html">文章</a><a href="dns-generator.html">DNS 產生器</a><a href="headers-generator.html">標頭產生器</a></div></div>
+  <article>
+    <h1>加了 CSP 之後 Google Analytics 4 沒數據？原因與修法</h1>
+    <div class="meta">更新日期：2026-12-06 · ShieldCheck 盾測</div>
+
+    <p>如果你的網站加過安全標頭（Content-Security-Policy，簡稱 CSP），之後發現 Google Analytics 4（GA4）的數字變很少或變成 0，最常見的原因就是：<strong>CSP 把 GA4 的程式擋掉了</strong>。這不是 GA4 壞掉，而是瀏覽器照你的規則在執行。</p>
+
+    <h2>為什麼會被擋？</h2>
+    <p>GA4 標準安裝碼有兩段：</p>
+    <pre>&lt;script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXX"&gt;&lt;/script&gt;
+&lt;script&gt;
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-XXXXXXX');
+&lt;/script&gt;</pre>
+    <p>如果你的 CSP 長這樣：<code>script-src 'self'</code>，那：</p>
+    <ul>
+      <li>第一段會被擋，因為 <code>googletagmanager.com</code> 不在允許清單。</li>
+      <li>第二段 inline script 也會被擋，因為 CSP 預設不允許 inline。</li>
+      <li>就算前兩項放行，GA 送資料的 <code>connect-src</code> 與 <code>img-src</code> 也要放行對應網域。</li>
+    </ul>
+
+    <h2>怎麼確認是不是 CSP 的問題</h2>
+    <ol>
+      <li>用 Chrome 開網站，按 F12 → Console。</li>
+      <li>如果看到 <code>Refused to load the script ... because it violates the following Content Security Policy directive</code>，就是被擋。</li>
+      <li>也可到 GA4 → 報表 → 即時，自己開網站看有沒有人數。</li>
+    </ol>
+
+    <h2>修法（推薦：把 inline 改成外部檔）</h2>
+    <p><strong>1. 新增 <code>ga-init.js</code>：</strong></p>
+    <pre>window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-XXXXXXX');</pre>
+    <p><strong>2. HTML 改成：</strong></p>
+    <pre>&lt;script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXX"&gt;&lt;/script&gt;
+&lt;script src="ga-init.js" defer&gt;&lt;/script&gt;</pre>
+    <p><strong>3. CSP 放行必要網域：</strong></p>
+    <pre>script-src 'self' https://www.googletagmanager.com;
+connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com;
+img-src 'self' data: https://www.google-analytics.com https://www.googletagmanager.com;</pre>
+    <p>這樣就不用開 <code>'unsafe-inline'</code>，安全性比較好。</p>
+
+    <h2>上線前的小提醒</h2>
+    <ul>
+      <li>先用 <code>Content-Security-Policy-Report-Only</code> 觀察，確認 Console 沒有其他被擋的資源再正式啟用。</li>
+      <li>若有用 Google Tag Manager 載入其他工具，還要另外放行那些工具的網域。</li>
+      <li>廣告拒絕追蹤的瀏覽器擴充功能也會讓數字變少，判斷時要排除這個因素。</li>
+    </ul>
+    <p>想不用手寫：用我們的<a href="headers-generator.html">免費安全標頭產生器</a>，勾選 Google Analytics 就會自動放行對應網域。</p>
+
+  </article>
+  <div class="cta">想知道自己網站現在的狀況？提供公開網址，我們用純非侵入式方式檢查並在 24 小時內交付中文報告（NT$1,500 起）。來信：<a href="mailto:justforzozola@gmail.com?subject=%E9%A0%90%E7%B4%84%E7%B6%B2%E7%AB%99%E5%AE%89%E5%85%A8%E5%81%A5%E6%AA%A2">justforzozola@gmail.com</a></div>
+  <div class="foot">© 2026 ShieldCheck 盾測 · 免費工具：<a href="dns-generator.html">SPF/DMARC 產生器</a> · <a href="headers-generator.html">安全標頭產生器</a></div>
+</div>
+</body>
+</html>

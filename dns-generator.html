@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>免費企業信防偽 DNS 產生器（SPF / DMARC / CAA）— ShieldCheck 盾測</title>
+<meta name="description" content="30 秒免費產生企業網域所需的 SPF、DMARC 與 CAA DNS 紀錄，支援 Google Workspace、Microsoft 365、Zoho Mail，防止企業信掉進垃圾桶或遭冒名寄送釣魚信。">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif);
+    background: var(--background, #f8fafc);
+    color: var(--foreground, #0f172a);
+    line-height: 1.6;
+    padding: 20px;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+  .nav {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 12px 18px;
+    background: var(--card, #ffffff); border: 1px solid var(--border, #e2e8f0);
+    border-radius: var(--radius, 12px);
+  }
+  .brand { font-weight: 800; font-size: 1rem; display: flex; align-items: center; gap: 8px; text-decoration: none; color: inherit; }
+  .dot { width: 9px; height: 9px; border-radius: 999px; background: var(--chart-2, #16a34a); }
+  .nav a.link { font-size: 0.85rem; color: var(--muted-foreground, #475569); text-decoration: none; font-weight: 600; }
+  .nav a.link:hover { color: var(--foreground, #0f172a); }
+  .card {
+    background: var(--card, #ffffff); color: var(--card-foreground, #0f172a);
+    border: 1px solid var(--border, #e2e8f0); border-radius: var(--radius, 12px);
+    padding: 22px;
+  }
+  .pill {
+    display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
+    background: rgba(37, 99, 235, 0.12); color: #1d4ed8; border: 1px solid rgba(37, 99, 235, 0.3);
+    margin-bottom: 8px;
+  }
+  h1 { font-size: 1.4rem; font-weight: 800; line-height: 1.3; }
+  .sub { font-size: 0.9rem; color: var(--muted-foreground, #475569); margin-top: 6px; }
+  h2 { font-size: 1.02rem; font-weight: 700; margin-bottom: 12px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 0.84rem; font-weight: 700; }
+  .field small { font-size: 0.75rem; color: var(--muted-foreground, #64748b); }
+  input[type="text"], input[type="email"], select {
+    padding: 9px 12px; border-radius: 8px; font-size: 0.88rem;
+    border: 1px solid var(--input, #cbd5e1);
+    background: var(--background, #f8fafc); color: var(--foreground, #0f172a);
+    font-family: inherit;
+  }
+  .checks { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+  .chk {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px;
+    border-radius: 8px; border: 1px solid var(--border, #cbd5e1);
+    background: var(--background, #f8fafc); font-size: 0.83rem; cursor: pointer;
+  }
+  .rec-box {
+    border: 1px solid var(--border, #e2e8f0); border-radius: 10px; padding: 14px 16px;
+    background: var(--background, #f8fafc); margin-bottom: 12px;
+  }
+  .rec-box:last-child { margin-bottom: 0; }
+  .rec-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .rec-title { font-weight: 700; font-size: 0.92rem; }
+  .rec-meta { font-size: 0.76rem; color: var(--muted-foreground, #64748b); margin-bottom: 6px; }
+  pre {
+    padding: 10px 12px; border-radius: 8px; overflow-x: auto;
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+    font-size: 0.8rem; line-height: 1.5;
+    background: var(--card, #ffffff); color: var(--card-foreground, #0f172a);
+    border: 1px solid var(--border, #e2e8f0);
+    white-space: pre-wrap; word-break: break-all;
+  }
+  .btn {
+    padding: 6px 12px; border-radius: 7px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    border: 1px solid var(--border, #cbd5e1);
+    background: var(--card, #ffffff); color: var(--foreground, #0f172a);
+    text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:hover { background: var(--accent, #f1f5f9); color: var(--accent-foreground, #0f172a); }
+  .btn-primary { background: var(--primary, #0f172a); color: var(--primary-foreground, #ffffff); border-color: transparent; padding: 9px 16px; font-size: 0.86rem; }
+  .cta {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+    background: var(--muted, #f1f5f9); border: 1px solid var(--border, #e2e8f0);
+    border-radius: var(--radius, 12px); padding: 18px 20px;
+  }
+  .warn-note { font-size: 0.79rem; color: #b45309; margin-top: 6px; }
+  .footer { text-align: center; font-size: 0.78rem; color: var(--muted-foreground, #64748b); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="nav">
+    <a class="brand" href="index.html"><span class="dot"></span> ShieldCheck 盾測網站健檢</a>
+    <div style="display:flex;gap:14px;">
+      <a class="link" href="index.html">服務首頁</a>
+      <a class="link" href="headers-generator.html">標頭產生器</a>
+      <a class="link" href="sample-report.html">範例報告</a>
+      <a class="link" href="index.html#contact">預約健檢</a>
+    </div>
+  </header>
+
+  <section class="card">
+    <span class="pill">免費工具 · 純前端本機運算 · 不上傳任何資料</span>
+    <h1>企業信防偽 DNS 紀錄產生器（SPF / DMARC / CAA）</h1>
+    <p class="sub">填寫您的網域與使用的郵件服務商，即時產生可直接貼到 Cloudflare、GoDaddy、Google Cloud DNS、Hinet 或 Gandi 的安全紀錄，降低信件進垃圾桶與網域被偽冒發釣魚信的風險。</p>
+  </section>
+
+  <section class="card">
+    <h2>1. 選擇您的網域與服務</h2>
+    <div class="grid-2">
+      <div class="field">
+        <label for="domain">公司網域名稱（不含 https:// 或 www）</label>
+        <input id="domain" type="text" value="example.com.tw" placeholder="例如：yourcompany.com.tw">
+      </div>
+      <div class="field">
+        <label for="rua">DMARC 報告收件信箱（選填，建議填 IT 信箱）</label>
+        <input id="rua" type="email" value="" placeholder="例如：admin@example.com.tw">
+      </div>
+    </div>
+
+    <div class="field" style="margin-top:14px;">
+      <label>使用的發信服務商（可複選）</label>
+      <div class="checks" id="providers">
+        <label class="chk"><input type="checkbox" value="include:_spf.google.com" checked> Google Workspace (Gmail)</label>
+        <label class="chk"><input type="checkbox" value="include:spf.protection.outlook.com"> Microsoft 365</label>
+        <label class="chk"><input type="checkbox" value="include:zoho.com"> Zoho Mail</label>
+        <label class="chk"><input type="checkbox" value="include:amazonses.com"> Amazon SES</label>
+        <label class="chk"><input type="checkbox" value="include:sendgrid.net"> SendGrid</label>
+        <label class="chk"><input type="checkbox" value="include:servers.mcsv.net"> Mailchimp</label>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:14px;">
+      <div class="field">
+        <label for="spfMode">SPF 嚴格度</label>
+        <select id="spfMode">
+          <option value="~all" selected>~all（SoftFail，建議初期使用，避免誤擋）</option>
+          <option value="-all">-all（HardFail，確認所有發信來源後再用）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="dmarcPolicy">DMARC 策略階段</label>
+        <select id="dmarcPolicy">
+          <option value="none" selected>p=none（第 1 階段：僅監控收報告，不擋信）</option>
+          <option value="quarantine">p=quarantine（第 2 階段：疑似偽冒信丟垃圾桶）</option>
+          <option value="reject">p=reject（第 3 階段：直接拒收偽冒信）</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field" style="margin-top:14px;">
+      <label>允許簽發 SSL 憑證的機構（CAA 紀錄，可複選）</label>
+      <div class="checks" id="cas">
+        <label class="chk"><input type="checkbox" value="letsencrypt.org" checked> Let's Encrypt（常見/免費）</label>
+        <label class="chk"><input type="checkbox" value="pki.goog" checked> Google Trust Services（Firebase / Cloudflare）</label>
+        <label class="chk"><input type="checkbox" value="digicert.com"> DigiCert</label>
+        <label class="chk"><input type="checkbox" value="sectigo.com"> Sectigo / Comodo</label>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2. 產生的 DNS 紀錄（一鍵複製）</h2>
+
+    <div class="rec-box">
+      <div class="rec-head">
+        <span class="rec-title">SPF 紀錄（防止未授權主機冒名發信）</span>
+        <button class="btn" data-copy="outSpf">複製值</button>
+      </div>
+      <div class="rec-meta">類型：<strong>TXT</strong>　｜　主機名稱 / Host：<strong id="hostSpf">@</strong>（即 <code id="fqdnSpf">example.com.tw</code>）</div>
+      <pre id="outSpf"></pre>
+      <div class="warn-note" id="spfWarn" style="display:none;">提醒：同一網域只能有一筆 SPF（v=spf1）TXT 紀錄，若原本已有請合併，勿重複新增兩筆。</div>
+    </div>
+
+    <div class="rec-box">
+      <div class="rec-head">
+        <span class="rec-title">DMARC 紀錄（告訴收件端如何處理偽冒信）</span>
+        <button class="btn" data-copy="outDmarc">複製值</button>
+      </div>
+      <div class="rec-meta">類型：<strong>TXT</strong>　｜　主機名稱 / Host：<strong id="hostDmarc">_dmarc</strong>（即 <code id="fqdnDmarc">_dmarc.example.com.tw</code>）</div>
+      <pre id="outDmarc"></pre>
+    </div>
+
+    <div class="rec-box">
+      <div class="rec-head">
+        <span class="rec-title">CAA 紀錄（限制誰能替貴網域簽發 SSL 憑證）</span>
+        <button class="btn" data-copy="outCaa">複製全部</button>
+      </div>
+      <div class="rec-meta">類型：<strong>CAA</strong>　｜　主機名稱 / Host：<strong>@</strong>（每個機構各新增一筆）</div>
+      <pre id="outCaa"></pre>
+    </div>
+
+    <div class="rec-box">
+      <div class="rec-head">
+        <span class="rec-title">別忘了 DKIM！</span>
+      </div>
+      <p style="font-size:0.83rem;color:var(--muted-foreground,#475569);">
+        DKIM 金鑰需由您的郵件服務商後台產生（無法離線猜測）：<br>
+        • <strong>Google Workspace</strong>：管理控制台 → 應用程式 → Gmail → 驗證電子郵件 → 產生新紀錄。<br>
+        • <strong>Microsoft 365</strong>：Microsoft Defender 入口網站 → 原則與規則 → 威脅原則 → 電子郵件驗證設定 → DKIM。
+      </p>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div>
+      <div style="font-weight:800;font-size:0.98rem;">不確定設定後有沒有生效，或想一起檢查網站 SSL / CSP / 標頭？</div>
+      <div style="font-size:0.84rem;color:var(--muted-foreground,#475569);">提供純非侵入式網站安全與郵件防偽健檢，24 小時交付中文互動報告（NT$1,500 起）。</div>
+    </div>
+    <a class="btn btn-primary" href="mailto:justforzozola@gmail.com?subject=%E9%A0%90%E7%B4%84%E7%B6%B2%E7%AB%99%E5%AE%89%E5%85%A8%E5%81%A5%E6%AA%A2">寫信預約健檢</a>
+  </section>
+
+  <footer class="footer">
+    © 2026 ShieldCheck 盾測網站健檢 · 聯絡信箱：justforzozola@gmail.com · 本工具完全於瀏覽器端執行
+  </footer>
+</div>
+
+<script>
+  const domainEl = document.getElementById('domain');
+  const ruaEl = document.getElementById('rua');
+  const spfModeEl = document.getElementById('spfMode');
+  const dmarcPolicyEl = document.getElementById('dmarcPolicy');
+  const provChecks = document.querySelectorAll('#providers input[type="checkbox"]');
+  const caChecks = document.querySelectorAll('#cas input[type="checkbox"]');
+
+  function cleanDomain(v) {
+    return (v || 'example.com.tw').trim()
+      .replace(/^https?:\/\//i, '')
+      .replace(/^www\./i, '')
+      .replace(/\/.*$/, '') || 'example.com.tw';
+  }
+
+  function render() {
+    const dom = cleanDomain(domainEl.value);
+    const includes = Array.from(provChecks).filter(c => c.checked).map(c => c.value);
+    const spf = includes.length
+      ? `v=spf1 ${includes.join(' ')} ${spfModeEl.value}`
+      : `v=spf1 -all`;
+    document.getElementById('fqdnSpf').textContent = dom;
+    document.getElementById('outSpf').textContent = spf;
+    document.getElementById('spfWarn').style.display = includes.length ? 'block' : 'none';
+
+    const rua = ruaEl.value.trim();
+    const policy = dmarcPolicyEl.value;
+    let dmarc = `v=DMARC1; p=${policy}; adkim=r; aspf=r;`;
+    if (rua) dmarc += ` rua=mailto:${rua};`;
+    document.getElementById('fqdnDmarc').textContent = `_dmarc.${dom}`;
+    document.getElementById('outDmarc').textContent = dmarc;
+
+    const cas = Array.from(caChecks).filter(c => c.checked).map(c => `0 issue "${c.value}"`);
+    document.getElementById('outCaa').textContent = cas.length ? cas.join('\n') : '0 issue ";"  (不允許任何 CA 簽發憑證)';
+  }
+
+  [domainEl, ruaEl, spfModeEl, dmarcPolicyEl].forEach(el => el.addEventListener('input', render));
+  [...provChecks, ...caChecks].forEach(el => el.addEventListener('change', render));
+
+  document.querySelectorAll('button[data-copy]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const target = document.getElementById(btn.dataset.copy).textContent;
+      const orig = btn.textContent;
+      try {
+        await navigator.clipboard.writeText(target);
+        btn.textContent = '已複製 ✓';
+        setTimeout(() => btn.textContent = orig, 1800);
+      } catch {
+        btn.textContent = '請手動複製';
+        setTimeout(() => btn.textContent = orig, 1800);
+      }
+    });
+  });
+
+  render();
+</script>
+</body>
+</html>

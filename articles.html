@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>網站安全與企業信防偽文章 — ShieldCheck 盾測</title>
+<meta name="description" content="ShieldCheck 盾測整理的中文實用文章：SPF/DKIM/DMARC、CSP 與 GA4、官網安全自檢清單。">
+<link rel="canonical" href="https://justforzozola-alt.github.io/Safety/articles.html">
+<meta property="og:title" content="網站安全與企業信防偽文章">
+<meta property="og:description" content="ShieldCheck 盾測整理的中文實用文章：SPF/DKIM/DMARC、CSP 與 GA4、官網安全自檢清單。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://justforzozola-alt.github.io/Safety/articles.html">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif; background: #f8fafc; color: #0f172a; line-height: 1.8; padding: 20px; }
+  .wrap { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+  .nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding: 12px 18px; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; font-size: .88rem; }
+  .nav a { color: #475569; text-decoration: none; font-weight: 600; margin-left: 12px; }
+  .nav a.brand { color: #0f172a; font-weight: 800; margin-left: 0; }
+  article { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 28px; }
+  h1 { font-size: 1.5rem; line-height: 1.35; margin-bottom: 8px; }
+  .meta { font-size: .8rem; color: #64748b; margin-bottom: 18px; }
+  h2 { font-size: 1.15rem; margin: 24px 0 8px; }
+  p, li { font-size: .95rem; color: #1e293b; }
+  p { margin: 8px 0; }
+  ul, ol { margin: 8px 0 8px 22px; }
+  pre { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: .82rem; line-height: 1.55; margin: 10px 0; white-space: pre-wrap; word-break: break-all; }
+  code { background: #e2e8f0; padding: 1px 5px; border-radius: 4px; font-size: .85em; }
+  .cta { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px 20px; font-size: .9rem; }
+  .cta a { color: #1d4ed8; font-weight: 700; }
+  .foot { text-align: center; font-size: .78rem; color: #64748b; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav"><a class="brand" href="index.html">ShieldCheck 盾測</a><div><a href="articles.html">文章</a><a href="dns-generator.html">DNS 產生器</a><a href="headers-generator.html">標頭產生器</a></div></div>
+  <article>
+    <h1>網站安全與企業信防偽文章</h1>
+    <div class="meta">更新日期：2026-12-06 · ShieldCheck 盾測</div>
+    <p>用最白話的方式整理中小企業最常遇到的網站與信件安全問題。</p>
+    <ul style="list-style:none;margin-left:0;">
+      <li style="margin:14px 0;"><a href="spf-dkim-dmarc-guide.html" style="font-weight:700;color:#1d4ed8;text-decoration:none;">企業信常進垃圾桶？SPF、DKIM、DMARC 設定教學（Google Workspace 版）</a><br><span style="font-size:.85rem;color:#64748b;">公司信寄給客戶常進垃圾桶，或擔心網域被冒名寄釣魚信？用 10 分鐘設定 SPF、DKIM、DMARC，附可直接貼上的 DNS 紀錄與驗證方法。</span></li>
+      <li style="margin:14px 0;"><a href="csp-blocks-ga4.html" style="font-weight:700;color:#1d4ed8;text-decoration:none;">加了 CSP 之後 Google Analytics 4 沒數據？原因與修法</a><br><span style="font-size:.85rem;color:#64748b;">網站設定了 Content-Security-Policy 後，GA4 或 GTM 突然沒有流量數據？說明為什麼 inline script 與 googletagmanager.com 會被擋，並提供可直接使用的修法。</span></li>
+      <li style="margin:14px 0;"><a href="website-security-checklist.html" style="font-weight:700;color:#1d4ed8;text-decoration:none;">中小企業官網安全自檢清單：10 個 10 分鐘內能查完的項目</a><br><span style="font-size:.85rem;color:#64748b;">不用懂資安也能自己檢查：HTTPS、TLS 版本、SPF/DMARC、安全標頭、CSP、CAA、裸網域、security.txt 等 10 項清單，附檢查方法與修正方向。</span></li>
+    </ul>
+  </article>
+  <div class="cta">想知道自己網站現在的狀況？提供公開網址，我們用純非侵入式方式檢查並在 24 小時內交付中文報告（NT$1,500 起）。來信：<a href="mailto:justforzozola@gmail.com?subject=%E9%A0%90%E7%B4%84%E7%B6%B2%E7%AB%99%E5%AE%89%E5%85%A8%E5%81%A5%E6%AA%A2">justforzozola@gmail.com</a></div>
+  <div class="foot">© 2026 ShieldCheck 盾測 · 免費工具：<a href="dns-generator.html">SPF/DMARC 產生器</a> · <a href="headers-generator.html">安全標頭產生器</a></div>
+</div>
+</body>
+</html>

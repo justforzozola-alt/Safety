@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://justforzozola-alt.github.io/Safety/sitemap.xml
